@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kolomna RolePlay HUD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: "Inter", "Segoe UI", Arial, sans-serif;
+      color: #ffffff;
+    }
+
+    /* ================= ВЕРХНИЙ ПРАВЫЙ БЛОК ================= */
+    .hud-top-right {
+      position: fixed;
+      top: 0;
+      right: 0;
+      padding: 20px 26px 48px 120px;
+      background: radial-gradient(
+        ellipse 100% 100% at 88% 18%,
+        rgba(6, 8, 12, 0.45) 0%,
+        rgba(6, 8, 12, 0.20) 52%,
+        rgba(6, 8, 12, 0) 85%
+      );
+    }
+
+    .hud-col {
+      position: relative;
+      width: 214px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .text-shadow {
+      text-shadow:
+        -0.5px -0.5px 0 rgba(0, 0, 0, 0.72),
+         0.5px -0.5px 0 rgba(0, 0, 0, 0.72),
+        -0.5px  0.5px 0 rgba(0, 0, 0, 0.72),
+         0.5px  0.5px 0 rgba(0, 0, 0, 0.72),
+         0 1px 3px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Кулак слева от основной колонки */
+    .fist-icon {
+      position: absolute;
+      left: -50px;
+      top: 1px;
+      width: 38px;
+      height: 38px;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+    }
+
+    /* Бренд-блок: KM + KOLOMNA / ROLE PLAY */
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .km-svg {
+      width: 50px;
+      height: 34px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .brand-title {
+      font-family: "Montserrat", "Inter", sans-serif;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      line-height: 1;
+      color: #ffffff;
+    }
+
+    .brand-badge {
+      font-family: "Montserrat", "Inter", sans-serif;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #a61d2b 0%, #7f131e 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 4px;
+      padding: 2px 12px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ID | LVL • EXP */
+    .info-line {
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      font-weight: 500;
+      color: #e5e7eb;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .info-val {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .info-vline {
+      width: 1px;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.38);
+      display: inline-block;
+    }
+
+    /* Полосы HP / AP / ST */
+    .bars {
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bar-icon {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-track.hp-bg { background: #4c1b1d; }
+    .bar-track.ap-bg { background: #19324e; }
+    .bar-track.st-bg { background: #4b3419; }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .bar-fill.hp { background: linear-gradient(90deg, #d92626 0%, #ef4444 100%); }
+    .bar-fill.ap { background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%); }
+    .bar-fill.st { background: linear-gradient(90deg, #e0861b 0%, #f6a631 100%); }
+
+    .bar-val {
+      width: 38px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    /* Деньги */
+    .money {
+      padding-top: 9px;
+      padding-bottom: 12px;
+      font-family: "Inter", sans-serif;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: #e8b24c;
+      letter-spacing: 0.01em;
+    }
+
+    /* Локация */
+    .location-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .location-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .location-sub {
+      padding-left: 17px;
+      font-size: 10.5px;
+      font-weight: 400;
+      color: rgba(243, 244, 246, 0.8);
+    }
+
+    /* ================= НИЖНИЙ ЛЕВЫЙ БЛОК У РАДАРА ================= */
+    .hud-bottom-left {
+      position: fixed;
+      left: 178px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(17, 19, 24, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #f3f4f6;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
+    }
+
+    .pill svg {
+      width: 13px;
+      height: 13px;
+      color: #d1d5db;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Верхний правый блок -->
+  <div id="hudRoot" class="hud-top-right">
+    <div class="hud-col">
+      <!-- Кулак слева от основной колонки (профиль как на референсе) -->
+      <svg class="fist-icon" viewBox="0 0 36 36" fill="none">
+        <defs>
+          <linearGradient id="fistGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f8fafc"/>
+            <stop offset="55%" stop-color="#d1d5db"/>
+            <stop offset="100%" stop-color="#94a3b8"/>
+          </linearGradient>
+        </defs>
+        <!-- Тыльная сторона ладони и запястье -->
+        <path d="M16 6.5C19.5 6.5 23 8 25.5 11.5L28 16L32.5 20L27.5 29.5L21 26.5C18.5 27.5 15.5 27.5 13 26.5L13 8.5C13 7.4 14.3 6.5 16 6.5Z" fill="url(#fistGrad)" stroke="#1e293b" stroke-width="1.3" stroke-linejoin="round"/>
+        <!-- 4 пальца слева -->
+        <rect x="8.5" y="7" width="6.2" height="4.6" rx="2.1" fill="url(#fistGrad)" stroke="#1e293b" stroke-width="1.2"/>
+        <rect x="7" y="11.6" width="7.8" height="4.8" rx="2.2" fill="url(#fistGrad)" stroke="#1e293b" stroke-width="1.2"/>
+        <rect x="7.4" y="16.4" width="7.4" height="4.7" rx="2.1" fill="url(#fistGrad)" stroke="#1e293b" stroke-width="1.2"/>
+        <rect x="8.8" y="21.1" width="6.2" height="4.5" rx="2" fill="url(#fistGrad)" stroke="#1e293b" stroke-width="1.2"/>
+        <!-- Большой палец сверху и складка ладони -->
+        <path d="M15.5 8.5C13.5 9.5 12 11.5 12 13.5C12 15 13.5 15.8 15.2 15.2C16.8 14.6 18 13 18.5 11.2" fill="url(#fistGrad)" stroke="#1e293b" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M18 12.2C17.8 16.5 19.5 20.5 22.8 22.5" stroke="#1e293b" stroke-width="1.25" stroke-linecap="round"/>
+      </svg>
+
+      <div class="brand-row">
+        <!-- Металлическая монограмма KM -->
+        <svg class="km-svg" viewBox="0 0 58 38">
+          <defs>
+            <linearGradient id="kmMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="35%" stop-color="#d1d5db"/>
+              <stop offset="52%" stop-color="#6b7280"/>
+              <stop offset="75%" stop-color="#e5e7eb"/>
+              <stop offset="100%" stop-color="#9ca3af"/>
+            </linearGradient>
+          </defs>
+          <!-- K -->
+          <path d="M2 3H9V15.5L20 3H28.5L16.5 17.5L28.5 35H20L11 21.5L9 24V35H2V3Z" fill="url(#kmMetal)"/>
+          <!-- M -->
+          <path d="M27.5 35V3H34.5L41.5 19.5L48.5 3H55.5V35H49V14.5L42 30H41L34 14.5V35H27.5Z" fill="url(#kmMetal)"/>
+        </svg>
+
+        <div class="brand-text">
+          <div class="brand-title text-shadow">KOLOMNA</div>
+          <div class="brand-badge">ROLE PLAY</div>
+        </div>
+      </div>
+
+      <div class="info-line text-shadow">
+        <span>ID: <span id="valId" class="info-val">1</span></span>
+        <span class="info-vline"></span>
+        <span>LVL: <span id="valLvl" class="info-val">1</span> &bull; EXP <span id="valExp" class="info-val">0/4</span></span>
+      </div>
+
+      <div class="bars">
+        <div class="bar-row">
+          <svg class="bar-icon" viewBox="0 0 24 24" fill="#ef4444">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+          <div class="bar-track hp-bg"><div id="barHp" class="bar-fill hp" style="width: 100%"></div></div>
+          <div id="txtHp" class="bar-val text-shadow">100 %</div>
+        </div>
+
+        <div class="bar-row">
+          <svg class="bar-icon" viewBox="0 0 24 24" fill="#3b82f6">
+            <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
+          </svg>
+          <div class="bar-track ap-bg"><div id="barAp" class="bar-fill ap" style="width: 0%"></div></div>
+          <div id="txtAp" class="bar-val text-shadow">0 %</div>
+        </div>
+
+        <div class="bar-row">
+          <svg class="bar-icon" viewBox="0 0 24 24" fill="#f59e0b">
+            <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
+          </svg>
+          <div class="bar-track st-bg"><div id="barSt" class="bar-fill st" style="width: 80%"></div></div>
+          <div id="txtSt" class="bar-val text-shadow">80 %</div>
+        </div>
+      </div>
+
+      <div id="valMoney" class="money text-shadow">5 000 &#8381;</div>
+
+      <div class="location-block text-shadow">
+        <div class="location-row">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#d1d5db">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span id="valLoc">г. Коломна</span>
+        </div>
+        <div class="location-sub">Текущее местоположение</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Нижний левый блок у радара -->
+  <div id="hudBottom" class="hud-bottom-left">
+    <div class="pill">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 11h-4V7h2v4h2z"/>
+      </svg>
+      <span id="valTime">18:45</span>
+    </div>
+
+    <div class="pill">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14z"/>
+      </svg>
+      <span id="valDate">08.12.2026</span>
+    </div>
+
+    <div class="pill">
+      <span id="valNick">Miroslav_Golitsyn [1]</span>
+    </div>
+  </div>
+
+  <script>
+    function formatMoney(num) {
+      return String(num).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' \u20BD';
+    }
+
+    function updateHud(raw) {
+      const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      if (data.visible !== undefined) {
+        const disp = data.visible ? 'flex' : 'none';
+        document.getElementById('hudRoot').style.display = disp;
+        document.getElementById('hudBottom').style.display = disp;
+      }
+      if (data.id !== undefined) document.getElementById('valId').textContent = data.id;
+      if (data.lvl !== undefined) document.getElementById('valLvl').textContent = data.lvl;
+      if (data.exp !== undefined && data.maxExp !== undefined) {
+        document.getElementById('valExp').textContent = `${data.exp}/${data.maxExp}`;
+      }
+      if (data.hp !== undefined) {
+        const hp = Math.max(0, Math.min(100, Number(data.hp)));
+        document.getElementById('barHp').style.width = hp + '%';
+        document.getElementById('txtHp').textContent = hp + ' %';
+      }
+      if (data.ap !== undefined) {
+        const ap = Math.max(0, Math.min(100, Number(data.ap)));
+        document.getElementById('barAp').style.width = ap + '%';
+        document.getElementById('txtAp').textContent = ap + ' %';
+      }
+      if (data.st !== undefined) {
+        const st = Math.max(0, Math.min(100, Number(data.st)));
+        document.getElementById('barSt').style.width = st + '%';
+        document.getElementById('txtSt').textContent = st + ' %';
+      }
+      if (data.money !== undefined) {
+        document.getElementById('valMoney').textContent = formatMoney(data.money);
+      }
+      if (data.loc !== undefined) document.getElementById('valLoc').textContent = data.loc;
+      if (data.time !== undefined) document.getElementById('valTime').textContent = data.time;
+      if (data.date !== undefined) document.getElementById('valDate').textContent = data.date;
+      if (data.nick !== undefined) document.getElementById('valNick').textContent = data.nick;
+    }
+
+    if (typeof cef !== 'undefined') {
+      cef.on('hud:update', updateHud);
+      cef.emit('hud:ready');
+    }
+  </script>
+</body>
+</html>
